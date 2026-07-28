@@ -32,6 +32,11 @@ use topcoat::{
     view::{component, view},
 };
 
+// WO-037 (additive): the Frust UI design-system module — new `#[component]`s,
+// a `/frust-ui.css` asset route, and a standalone `/ui-gallery` proof route,
+// all auto-registered by `.discover()`. Touches no existing page handler.
+mod frust_ui;
+
 #[tokio::main]
 async fn main() {
     // no asset bundle, no client runtime: Desk v1 is fully server-rendered

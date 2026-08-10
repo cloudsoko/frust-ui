@@ -8,3 +8,5 @@
 - the standalone `/ui-gallery` proof route, registered through Topcoat discovery.
 
 Application chrome is intentionally outside this crate. Consumers serve `DESIGN_CSS` before their own chrome stylesheet and may re-export `components::*` to preserve local call-site paths.
+
+The `/ui-gallery` proof route is self-contained: it inlines `DESIGN_CSS` in a `<style>` element rather than linking a served stylesheet, so it renders correctly on its own without depending on any consumer-provided asset route.

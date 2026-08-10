@@ -181,7 +181,10 @@ pub async fn fui_button(
     let glyph = self::icon(icon);
     view! {
         if !href.is_empty() {
-            <a class=(cls) href=(href)>
+            <a class=(cls)
+                if !disabled { href=(href) }
+                if disabled { aria-disabled="true" }
+            >
                 if !glyph.is_empty() {
                     <span class="fui-btn__icon">(Raw(glyph))</span>
                 }
@@ -205,6 +208,10 @@ pub async fn fui_button(
 #[component]
 pub async fn fui_input(
     #[default] name: &str,
+    /// Explicit DOM id. Falls back to `name` when unset so a `<label for>` can
+    /// target this control even when several controls share a submission name.
+    #[default]
+    id: &str,
     #[default("text")] kind: &str,
     #[default] placeholder: &str,
     #[default(String::new())]
@@ -224,9 +231,10 @@ pub async fn fui_input(
     } else {
         "fui-input"
     };
+    let control_id = if !id.is_empty() { id } else { name };
     view! {
         <input class=(cls) type=(kind) name=(name) placeholder=(placeholder) value=(value)
-            if !name.is_empty() { id=(name) }
+            if !control_id.is_empty() { id=(control_id) }
             if !list.is_empty() { list=(list) }
             if required { required="required" }
             if autofocus { autofocus="autofocus" }
@@ -238,6 +246,9 @@ pub async fn fui_input(
 #[component]
 pub async fn fui_textarea(
     #[default] name: &str,
+    /// Explicit DOM id; falls back to `name` when unset (see [`fui_input`]).
+    #[default]
+    id: &str,
     #[default] placeholder: &str,
     #[default] value: &str,
     #[default("3")] rows: &str,
@@ -248,24 +259,33 @@ pub async fn fui_textarea(
     } else {
         "fui-textarea"
     };
+    let control_id = if !id.is_empty() { id } else { name };
     view! {
         <textarea class=(cls) name=(name) placeholder=(placeholder) rows=(rows)
-            if !name.is_empty() { id=(name) }
+            if !control_id.is_empty() { id=(control_id) }
         >(value)</textarea>
     }
 }
 
 /// Options are supplied as child `<option>` nodes.
 #[component]
-pub async fn fui_select(#[default] name: &str, #[default] invalid: bool, child: View) -> Result {
+pub async fn fui_select(
+    #[default] name: &str,
+    /// Explicit DOM id; falls back to `name` when unset (see [`fui_input`]).
+    #[default]
+    id: &str,
+    #[default] invalid: bool,
+    child: View,
+) -> Result {
     let cls = if invalid {
         "fui-select fui-select--invalid"
     } else {
         "fui-select"
     };
+    let control_id = if !id.is_empty() { id } else { name };
     view! {
         <select class=(cls) name=(name)
-            if !name.is_empty() { id=(name) }
+            if !control_id.is_empty() { id=(control_id) }
         >(child)</select>
     }
 }
@@ -455,6 +475,13 @@ pub async fn fui_dialog(#[into] title: String, #[default] message: &str, child: 
 
 #[component]
 async fn gallery_pane(#[default("light")] theme: &str, #[into] label: String) -> Result {
+    // Both panes render the same field names, so scope each control's DOM id to
+    // the pane's theme: the ids stay unique across the two panes and every
+    // `<label for>` targets the control within its own pane.
+    let name_id = format!("{theme}-name");
+    let priority_id = format!("{theme}-priority");
+    let amount_id = format!("{theme}-amount");
+    let notes_id = format!("{theme}-notes");
     view! {
         <div class="fui-pane fui-root" data-theme=(theme)>
             <div class="fui-pane__label">(label)</div>
@@ -499,16 +526,17 @@ async fn gallery_pane(#[default("light")] theme: &str, #[into] label: String) ->
                     <div class="fui-stack">
                         fui_form_control(
                             label: "Full name",
-                            for_id: "name",
+                            for_id: &name_id,
                             required: true,
                             description: "As it appears on official documents.",
-                            fui_input(name: "name", placeholder: "Jane Cooper")
+                            fui_input(name: "name", id: &name_id, placeholder: "Jane Cooper")
                         )
                         fui_form_control(
                             label: "Priority",
-                            for_id: "priority",
+                            for_id: &priority_id,
                             fui_select(
                                 name: "priority",
+                                id: &priority_id,
                                 <option>"Low"</option>
                                 <option>"Medium"</option>
                                 <option>"High"</option>
@@ -516,14 +544,14 @@ async fn gallery_pane(#[default("light")] theme: &str, #[into] label: String) ->
                         )
                         fui_form_control(
                             label: "Amount",
-                            for_id: "amount",
+                            for_id: &amount_id,
                             error: "Enter a value greater than zero.",
-                            fui_input(name: "amount", value: "0.00", invalid: true)
+                            fui_input(name: "amount", id: &amount_id, value: "0.00", invalid: true)
                         )
                         fui_form_control(
                             label: "Notes",
-                            for_id: "notes",
-                            fui_textarea(name: "notes", placeholder: "Add a note…", rows: "3")
+                            for_id: &notes_id,
+                            fui_textarea(name: "notes", id: &notes_id, placeholder: "Add a note…", rows: "3")
                         )
                         fui_checkbox(label: "Email me a copy of this receipt", checked: true)
                         fui_checkbox(label: "Subscribe to weekly digest (disabled)", disabled: true)
@@ -618,7 +646,7 @@ async fn ui_gallery(cx: &Cx) -> Result {
                 <link rel="preconnect" href="https://fonts.googleapis.com">
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin">
                 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-                <link rel="stylesheet" href="/frust-ui.css">
+                <style>(Raw(DESIGN_CSS))</style>
             </head>
             <body class="fui-gallery">
                 <div class="fui-gallery__bar">

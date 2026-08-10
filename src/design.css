@@ -212,6 +212,7 @@
     --fui-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
     --fui-shadow-md: 0 2px 6px -1px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(0, 0, 0, 0.45);
     --fui-shadow-lg: 0 12px 26px -6px rgba(0, 0, 0, 0.62), 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+
     color-scheme: dark;
   }
 }

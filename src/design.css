@@ -147,6 +147,75 @@
   color-scheme: dark;
 }
 
+/* ---- Tokens: dark BY PREFERENCE (WO-042) ----------------------------------
+   The token sets above switch on an explicit [data-theme]. That is the
+   override; this is the default. Re-declaring the dark set under
+   prefers-color-scheme is what makes "light/dark with no JS" true for a user
+   who never touches a toggle - and [data-theme="light"] still wins over it,
+   because an explicit choice must beat an inferred one.
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fui-surface-base: #171717;
+    --fui-surface-1: #1f1f1f;
+    --fui-surface-2: #292929;
+    --fui-surface-3: #383838;
+    --fui-surface-4: #424242;
+    --fui-elevation: #1f1f1f;
+    --fui-elevation-2: #242424;
+
+    --fui-ink-9: #f8f8f8;
+    --fui-ink-8: #d9d9d9;
+    --fui-ink-7: #afafaf;
+    --fui-ink-6: #999999;
+    --fui-ink-5: #7a7a7a;
+    --fui-ink-4: #575757;
+
+    --fui-outline-1: #242424;
+    --fui-outline-2: #383838;
+    --fui-outline-3: #424242;
+
+    --fui-blue: #2480cc;
+    --fui-blue-strong: #349bef;
+    --fui-blue-ink: #349bef;
+    --fui-blue-surface-1: #0f233d;
+    --fui-blue-surface-2: #0a2e5c;
+    --fui-blue-outline: #074783;
+
+    --fui-red: #b03030;
+    --fui-red-strong: #8e2e2e;
+    --fui-red-ink: #eb4c4c;
+    --fui-red-surface-1: #391416;
+    --fui-red-surface-2: #592222;
+    --fui-red-outline: #742a2a;
+
+    --fui-green: #128251;
+    --fui-green-strong: #077241;
+    --fui-green-ink: #359768;
+    --fui-green-surface-1: #072716;
+    --fui-green-surface-2: #0e3521;
+    --fui-green-outline: #0a4229;
+
+    --fui-amber: #af5e0e;
+    --fui-amber-strong: #985315;
+    --fui-amber-ink: #e9a144;
+    --fui-amber-surface-1: #331c06;
+    --fui-amber-surface-2: #452608;
+    --fui-amber-outline: #5a2d07;
+
+    --fui-primary-bg: #f8f8f8;
+    --fui-primary-bg-hover: #d9d9d9;
+    --fui-primary-fg: #1f1f1f;
+
+    --fui-focus-ring: rgba(52, 155, 239, 0.38);
+
+    --fui-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+    --fui-shadow-md: 0 2px 6px -1px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+    --fui-shadow-lg: 0 12px 26px -6px rgba(0, 0, 0, 0.62), 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
 /* ---- Geometry / type scale ------------------------------------------------ */
 :root {
   --fui-font: "Inter", "InterVar", system-ui, -apple-system, "Segoe UI", Roboto,
@@ -159,6 +228,8 @@
   --fui-radius-md: 8px;    /* cards */
   --fui-radius-lg: 12px;   /* dialogs */
   --fui-radius-full: 9999px;
+  --fui-brand-logo-image: none;
+  --fui-brand-logo-display: none;
 
   /* pixel type scale (frappe-ui: same px, tight line-height for labels) */
   --fui-text-2xs: 11px;
@@ -170,6 +241,23 @@
   --fui-text-xl: 17px;
   --fui-text-2xl: 18px;
   --fui-text-3xl: 20px;
+
+  /* WO-042: the spacing scale the app chrome needed. WO-037's components used
+     literal px because each was self-contained; page layout wants a shared
+     rhythm, and inventing one per rule is how a design system drifts. 4px base,
+     matching the component paddings already in this file. */
+  --fui-space-1: 4px;
+  --fui-space-2: 8px;
+  --fui-space-3: 12px;
+  --fui-space-4: 16px;
+  --fui-space-5: 20px;
+  --fui-space-6: 24px;
+  --fui-space-8: 32px;
+
+  /* WO-042: alias — the app chrome refers to the sans stack by an explicit
+     name. Pointing it at the existing token rather than redeclaring the stack
+     keeps ONE definition of the font. */
+  --fui-font-sans: var(--fui-font);
 }
 
 /* ---- Reset-ish base ------------------------------------------------------- */
@@ -499,6 +587,21 @@
 }
 .fui-card__body { padding: 16px; }
 
+/* WO-056: the home workspace's "start here" grid. Cards are derived from
+   metadata (one per submittable DocType), so this must lay out an unknown
+   number of them without a hardcoded column count. */
+.fui-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+.fui-card__actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 16px;
+}
+
 /* a "panel" is a flat card (no shadow) — used for grouping */
 .fui-panel {
   background: var(--fui-surface-1);
@@ -802,3 +905,5 @@
   border-top: 1px solid var(--fui-outline-1);
   font-family: var(--fui-font-mono);
 }
+
+
